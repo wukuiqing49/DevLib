@@ -1,0 +1,1 @@
+[{"path": "core/functional/core_attribution/src/main/java/com/wkq/attribution/PlayReferrerSource.kt", "rule": "DOC001", "line": 12, "reason": "Kotlin fun interface 已在第 11 行提供中文 KDoc；扫描器未识别 fun 类型修饰词，人工核对文档紧邻声明。", "alternativeValidation": "人工核对中文类型及 suspend read 方法 KDoc，Gradle 编译验证 SAM 类型。", "reviewAfter": "扫描器支持 Kotlin fun interface 或此声明发生修改时复查。"}]

@@ -1,0 +1,7 @@
+{
+  "scope": "whole selected files; not changed-line or compiler analysis",
+  "files": [
+    "feature/feature_app/src/test/java/com/wkq/dev/feature/app/catalog/DirectoryPolicyTest.kt"
+  ],
+  "findings": []
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "whole selected files; not changed-line or compiler analysis",
+  "files": [
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/Attribution.kt",
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/AttributionStore.kt",
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/InstallAttribution.kt",
+    "core/functional/core_attribution/src/test/java/com/wkq/attribution/InstallAttributionTest.kt"
+  ],
+  "findings": []
+}

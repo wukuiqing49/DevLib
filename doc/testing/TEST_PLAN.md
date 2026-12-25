@@ -1,3 +1,42 @@
+# 安装归因 SDK 迁出（2026-11-30）
+
+SDK 唯一维护位置改为 DevHub 的 sdk/android/devhub-attribution，本仓不再保留或执行 ATTR-SDK/DELIVERY 的当前基线；以下首版与优化计划为迁出前历史记录。
+
+本轮检查：库清单恢复 23；旧模块及 Demo/路由/资源依赖完全移除；目录单元测试和 App 构建通过；APK 中不残留归因模块及旧路由。对应 Python 目录/结构检查、feature_app:testDebugUnitTest、app:assembleDebug 和构建后 APK 检查。沿用设备/adb 排除项，不新增 DevHub 运行时依赖。
+
+---
+
+# SDK 可靠性与接入优化（2026-11-30）
+
+用户选择优先 SDK 可靠性和接入。本轮承接首版未提交实现，仅改 core_attribution 的参数解析、缓存读取/状态和推荐交付入口及其文档、测试，不修改 Demo 视觉、账号或后台业务。
+
+| ID | 条件与预期 | 验证 |
+| --- | --- | --- |
+| ATTR-DELIVERY | 多个事件并发交付只产生一次已确认后台提交；false/异常/取消/回执写盘失败均保留来源；来源不可用/无推广参数不调用后台；网络回调不占缓存锁且保留调用者协程上下文 | SDK 测试中的 6 个交付用例，可控来源与后台回调；后台仍需幂等 |
+| ATTR-SDK 增量 | 拒绝损坏 UTF-8，合法 Unicode 保留；解析参数不可修改；缓存命中不重发 Loading/Ready；已存在却打不开的缓存返回 storage_error，禁止当作缺失覆盖 | 新增 3 项测试并扩展原损坏参数用例；总计 22 项 SDK 测试，文件行为使用 Robolectric API 28 |
+| ATTR-BUILD | 原 public API 保留，新增 deliverPending 和结果类型可编译，消费者 App Debug 与 SDK Release AAR 可构建 | 受影响构建和定向源码审计；无新依赖或发布配置 |
+
+沿用用户设备/adb 排除项；Play、真实后台和视觉不推进自动基线。目录/国际化本轮无改动，复用首版有效证据及已记录的 93 项历史缺译结论，不重复执行无关测试。
+
+---
+
+# 安装来源 SDK（2026-11-30）
+
+范围：新增 core_attribution，以及 feature_demo_files 的独立页面、目录与路由映射。依赖为 Play Install Referrer 2.2、协程及 Android 单文件缓存。账号、后台、奖励不在本库内实现。全新功能没有历史有效基线，选择新增测试和目录/App 消费者回归，未扩大到无关领域库全量测试。
+
+| ID | 功能、前置和预期 | 方法与关联 |
+| --- | --- | --- |
+| ATTR-SDK | 特殊字符双层编码不丢失，拒绝重复键/损坏参数；并发读取合并、三次重试上限、超时后恢复、取消传播、晚到来源可补报、缓存及回执恢复、磁盘失败明确可见 | core_attribution:testDebugUnitTest；可控来源替身，覆盖新库全部源码；文件存储为 Robolectric API 28，不代表真实 Play |
+| ATTR-INTEGRATION | 新库是 functional；core 不依赖 feature；目录有独立入口，生成路由、Manifest 及 APK 中含来源页面；旧分类不混入新入口 | scripts/test_core_layout.py、scripts/test_verify_demo_catalog.py、verify_demo_catalog.py --apk、feature_app:testDebugUnitTest；目录依赖新增模块与 Demo 资源 |
+| ATTR-BUILD | Debug 宿主、Release 独立 AAR 和发布 POM 可生成，依赖只包含所需底层能力 | core_attribution:assembleRelease、generatePomFileForReleasePublication、app:assembleDebug；未执行远端发布 |
+| ATTR-STATIC | 本次声明有中文 KDoc，Base/资源复用；新增文案默认/en/zh-rCN 一致；全工程历史缺译单列 | 定向源码审计、严格工作流和新增 attribution.xml 的严格翻译检查；SAM 类型扫描误报需精确记录 |
+| ATTR-PLAY | 网页真实 click_id → Play 安装 → 首次打开 → 新注册或来源晚到 → 后台幂等绑定 → 确认回执 | 未执行；需要消费项目、真实 Play 分发和后台环境 |
+| ATTR-UI | 页面主/次操作、取消/返回，明暗主题、长文案/字体缩放、RTL、小屏/横屏/平板、多窗口、API 26/35/37 系统栏及刘海 | 源码复用 DemoActivity/Base；运行和视觉待验收，用户设备/adb 排除项持续有效 |
+
+不执行设备、adb、安装、截图、正式签名发布或真实账号操作；不把 SDK 替身测试作为 Play 数据或真实新注册绑定证明。测试数据为 demo_click 等模拟参数。
+
+---
+
 # Play 窗口兼容提示优化（2026-11-12）
 
 范围为当前 DevLib 工作台与 XPopup，核对边到边、废弃系统栏颜色项及大屏方向/尺寸限制；不是外部应用 1.0.6 的产物验收。复用 Base Insets、XPopup ProtectionLayout 和焦点恢复；用户已授权 XPopup minSdk 从 21 升到 23，Core 升到 1.18.0，公开 API 保持不变。

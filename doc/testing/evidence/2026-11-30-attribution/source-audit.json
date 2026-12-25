@@ -1,0 +1,25 @@
+{
+  "scope": "whole selected files; not changed-line or compiler analysis",
+  "files": [
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/Attribution.kt",
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/AttributionStore.kt",
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/InstallAttribution.kt",
+    "core/functional/core_attribution/src/main/java/com/wkq/attribution/PlayReferrerSource.kt",
+    "core/functional/core_attribution/src/test/java/com/wkq/attribution/InstallAttributionTest.kt",
+    "feature/feature_app/src/main/java/com/wkq/dev/feature/app/catalog/DemoCatalog.kt",
+    "feature/feature_app/src/test/java/com/wkq/dev/feature/app/catalog/DirectoryPolicyTest.kt",
+    "feature/feature_demo_common/src/main/java/com/wkq/dev/demo/common/WorkspacePolicy.kt",
+    "feature/feature_demo_files/src/main/java/com/wkq/dev/demo/files/AttributionActivity.kt",
+    "feature/feature_demo_files/src/main/res/layout/demo_attribution.xml"
+  ],
+  "findings": [
+    {
+      "path": "core/functional/core_attribution/src/main/java/com/wkq/attribution/PlayReferrerSource.kt",
+      "line": 12,
+      "rule": "DOC001",
+      "symbol": "ReferrerSource",
+      "message": "类型/方法缺少紧邻的中文 KDoc/JavaDoc",
+      "excepted": true
+    }
+  ]
+}

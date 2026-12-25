@@ -1,3 +1,95 @@
+# 安装归因 SDK 迁出到 DevHub（2026-11-30）
+
+SDK 已迁至 DevHub 的 `sdk/android/devhub-attribution`，这是唯一维护入口；本仓恢复 23 个库/22 个独立页面。以下首版与优化报告均为迁出前历史证据，不代表本仓仍包含 core_attribution。
+
+| 验收条件 | 结果 |
+| --- | --- |
+| 源码和 API 完整迁移 | 本次通过：4 个生产 Kotlin 文件、1 个测试文件及 Manifest 共 6 个文件迁移前后 SHA-256 相同；包名 com.wkq.attribution、公开 API、minSdk 26、缓存及回执格式保留。目标构建对齐 DevHub 工具链，不依赖 DevLib 的目录、Base 或版本目录。 |
+| DevHub 独立构建 | 本次通过：22 项归因测试、175 项原 SDK 测试，零失败/错误/跳过；归因模块 lintDebug 报告 No issues found；新 Release AAR、POM 和原 SDK Debug AAR 构建通过。原 SDK 未自动引入归因模块。 |
+| DevLib 迁出闭环 | 本次通过：移除模块、settings、profile、依赖版本、Demo 类/路由/Manifest/XML 和三个语言资源。物理目录测试 3 项、目录脚本测试 11 项、目录单测 6 项、Agent 结构及 App Debug 构建通过。最终 APK 中不存在旧 SDK 包、旧路由或 AttributionActivity。 |
+| 静态校验 | Agent/构建/架构/UI 通过；严格国际化仍因既有 93 项 zh-rCN 缺译失败，未将其写为全工程通过。修改的目录测试文件源码审计零问题。目标 SDK 审计 5 文件，只有既有 fun interface 的精确扫描误报例外，中文 KDoc 已人工核对。 |
+| 真实设备/业务 | 排除/未执行：没有 adb、安装、Play 下载、新注册后台归因、CMS 或远端发布；活动归因专用服务端接口仍待开发。迁移不等于这些链路验收。 |
+
+Windows 占用旧 R.jar 导致前两次迁出构建失败；重启 Gradle 并使用 in-process 编译后最终构建成功（647 任务，485 执行、162 up-to-date）。一次重试中的 PowerShell 参数解析问题已修正。所有通过结果来自最终重新生成的 APK 和最新测试报告，不复用旧 APK。
+
+原模块与 Demo 归档在被 Git 忽略的 build 目录作可恢复备份，不是另一处源码维护入口。保留历史证据，移除旧 ATTR-SDK/DELIVERY/INTEGRATION/BUILD 活动基线，只记录本次迁出用例。维护说明同步至 AGENTS、README、库索引和目标 DevHub 文档；没有改变 CI、JitPack、正式发布、服务端或 CMS，也没有提交/推送。迁入不涉及新页面或翻译，既有 Base/MVVM 及系统栏处理不改动。
+
+[本仓迁出证据、源码指纹和 APK 哈希](evidence/2026-11-30-attribution-migration-out/summary.json)。DevHub 迁入证据位于其 docs/evidence/2026-11-30-attribution-migration/summary.json；接入文档为 sdk/android/devhub-attribution/README.md。迁入及回归日志位于 DevHub 的 build/attribution-migration.log 和 build/attribution-migration-regression.log，迁出最终日志为本仓 build/attribution-migration-out-final.log。
+
+最终迁出命令：
+
+```powershell
+.\gradlew.bat :app:assembleDebug :feature:feature_app:testDebugUnitTest --max-workers=2 --console=plain '-Pkotlin.compiler.execution.strategy=in-process'
+python -B scripts/test_core_layout.py
+python -B scripts/test_verify_demo_catalog.py
+python -B scripts/verify_demo_catalog.py --apk app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
+# SDK 可靠性与接入优化（2026-11-30）
+
+本轮已完成 SDK 范围优化及本地验证；真实 Play 和账号后台闭环仍未验收。保留上轮未提交修改，无自动提交、推送或发布。
+
+| 验收条件 | 实现与结果 |
+| --- | --- |
+| 安全重复交付 | 本次通过：新增 deliverPending 和 AttributionDelivery；独立交付锁串行化读取、宿主上报及回执。注册/来源两个事件并发时只有一次确认成功的后台调用，后续 NoPending。false 返回 Deferred；读取失败返回 Unavailable。 |
+| 失败/取消不丢来源 | 本次通过：网络异常、取消、本地回执写入失败均保留待交付数据；错误传播，不假报 Confirmed。后台回调期间可读缓存，继续运行于调用者协程上下文。后端幂等与账号固定仍由宿主承担，回调不支持重入同一交付入口。 |
+| 参数及缓存保护 | 本次通过：严格 UTF-8 解码拒绝损坏身份标识，解析参数不可修改；缓存命中不反复发布 Loading/Ready，避免观察者触发循环；已存在而不可读的路径不当作首次安装覆盖。 |
+| SDK 回归 | 本次通过：22 项（核心 19、文件存储 3），零失败/错误/跳过，比首版新增 9 项并扩展损坏参数用例。测试使用模拟来源/后台和 Robolectric API 28，不代表真实 Play 联调。 |
+| 构建与静态 | 本次通过：App Debug、SDK Release AAR，41 秒完成；最后仅追加状态观察测试后重跑 SDK 测试，20 秒通过。定向源码审计 4 个改动文件零问题、无需例外；git diff --check 通过。 |
+| 设备、Play、后台 | 排除/未执行：沿用用户不做设备/adb 的偏好，无真实安装、新账号后台绑定或渲染证据，不宣称整条产品链路已验收。 |
+
+接入文档更新为推荐的单入口用法：先固定本次注册账号和鉴权，回调内向自己的后台提交，只在后台明确成功时返回 true。旧 fetch/pendingAttribution/acknowledge 签名保留；没有增加依赖、账号缓存、自动初始化或自动网络上报。纯 SDK 改动不涉及 Base、页面、翻译及系统栏新适配；Demo 继续复用上轮 Base/MVVM 和 Insets，没有本轮视觉验收。全工程既有 93 项中文缺译没有改动或重测，历史失败结论保留。
+
+工程与接入旅程为单智能体自查。采用既有架构/构建、需求澄清、工程评审、接入旅程、功能回归和验收流程，未委派独立智能体。需求、实现边界与验收条件合入 core_attribution/DESIGN.md，不重做视觉方案。
+
+验证命令：
+
+```powershell
+.\gradlew.bat :core:core_attribution:testDebugUnitTest :core:core_attribution:assembleRelease :app:assembleDebug --max-workers=2 --console=plain
+.\gradlew.bat :core:core_attribution:testDebugUnitTest --max-workers=2 --console=plain
+```
+
+[本轮源码指纹、22 项测试和产物哈希](evidence/2026-11-30-attribution-optimization/summary.json) · [4 文件源码审计](evidence/2026-11-30-attribution-optimization/source-audit.json)。完整日志：build/attribution-optimize.log、build/attribution-optimize-tests-final.log。只推进 ATTR-SDK、ATTR-DELIVERY、ATTR-BUILD 自动基线；首版证据保留在下方。
+
+---
+
+# 安装来源 SDK 首版（2026-11-30）
+
+已实现独立功能库 `core_attribution`、工作台 Demo、目录及接入文档。本地源码/构建/自动测试完成；真实 Play 下载、后台账号绑定和设备视觉验收未完成。core_google 与基础库实现未修改，无提交、推送、CI 或远端发布。
+
+| 用例 | 本轮结果与证据 |
+| --- | --- |
+| ATTR-SDK | 本次通过：13 项（SDK 11、Android 文件缓存 2），零失败/错误/跳过。覆盖编码、非法/重复参数、并发缓存、重建、回执、自然来源、重试上限、单次超时恢复、来源晚到、取消、写入失败和损坏文件。来源为可控替身，文件 API 为 Robolectric API 28，未连接真实 Play。 |
+| ATTR-INTEGRATION | 本次通过：feature_app 目录 6 项、物理目录 Python 3 项、目录校验脚本测试 11 项；APK 核查为 24 库/23 独立页面（lib_operations 内部支撑），新路由存在且 Manifest/生成代码一致。 |
+| ATTR-BUILD | 本次通过：App Debug、独立 Release AAR、发布 POM；最终 Gradle BUILD SUCCESSFUL，706 任务（41 执行、665 up-to-date）。POM 只包含协程、Kotlin 标准库和 Install Referrer。未发布 Maven，也不等同消费应用 R8 验收。 |
+| ATTR-STATIC | 本次新增 12 个文案的默认/en/zh-rCN 严格检查通过；源码审计 10 文件无未豁免问题。存在 1 个 fun interface 的 DOC001 扫描误报，第 11 行已有中文 KDoc，已精确记录例外及人工复核依据。Agent 结构、构建配置、架构及 UI 静态检查通过（仍有既有提示），未将静态检查等同视觉通过。 |
+| ATTR-STATIC 全工程 | 失败：严格聚合工作流仍因 feature_demo_files 已有 93 个 zh-rCN 缺译失败，逐项数量通过 git HEAD 资源集核实为修改前存在。本次新增 key 已全量翻译，不批量改写无关历史文案；不推进 ATTR-STATIC 完整通过基线。 |
+| ATTR-PLAY | 未执行：没有消费项目真实后台或本轮 Play 发布环境；需验证点击 → 下载 → 首启 → 注册先/后来源 → 后台幂等归属 → 回执完整链路。SDK 不提供后台服务或注册实现。 |
+| ATTR-UI | 排除：按项目策略未执行 adb、安装、截图和设备操作；小屏/横屏/字体缩放/RTL、明暗主题、分屏及 API 26/35/37 系统栏/刘海实际效果未验证。源码复用 Base 唯一 Insets owner，不代表视觉验收完成。 |
+
+最终构建命令：
+
+```powershell
+.\gradlew.bat :core:core_attribution:testDebugUnitTest :core:core_attribution:assembleRelease :core:core_attribution:generatePomFileForReleasePublication :app:assembleDebug :feature:feature_app:testDebugUnitTest --max-workers=2 --console=plain
+python -B scripts/test_core_layout.py
+python -B scripts/test_verify_demo_catalog.py
+python -B scripts/verify_demo_catalog.py --apk app/build/outputs/apk/debug/app-debug.apk
+python -B .agents/scripts/validate_agent_structure.py --project-root .
+python -B .agents/scripts/validate_android_workflows.py --project-root . --skip-figma --strict-i18n
+```
+
+工程与接入旅程自查：单智能体核对了发现文档 → 依赖 → 主动读取 → 注册/来源双事件汇合 → 幂等提交 → 后台确认回执 → 取消/失败恢复。缓存放 noBackupFilesDir，避免系统恢复旧安装数据；每安装仅一份回执，账号选择和归属校验由宿主/后端承担。公开 suspend API 不持有 Activity，不自动初始化、采集广告 ID 或上传网络。
+
+设计与风格自查：DemoActivity / BaseVMTitleActivity、DemoViewModel / BaseViewModel、共享样式及结果区；普通边到边，标题栏负责 top，Base 根容器负责 bottom/horizontal/IME，不新增全屏或弹窗。主读取和次模拟入口分离，模拟不写真实缓存、不假报绑定。中文注释已人工核对。方案与未验证画面范围见库 DevHub 仓库的 sdk/android/devhub-attribution/DESIGN.md（已迁出，历史位置不再有效）。
+
+验证过程中的失败已修复：初次 Gradle 依赖块插入缺少换行、Robolectric API 调用签名错误、目录期望数量未随新增库更新。首次 APK 检查发生在前次构建因目录测试中止、APK 尚未重新打包时，使用旧产物导致缺少新路由；最终成功构建后重新核查通过。最终结果仅以上述最新证据为准。
+
+证据：[源码指纹、测试摘要及产物 SHA-256](evidence/2026-11-30-attribution/summary.json)、[源码审计](evidence/2026-11-30-attribution/source-audit.json)、[精确扫描例外](evidence/2026-11-30-attribution/source-exceptions.json)。本机完整日志在 build/attribution-final.log、build/attribution-static-final.log。本轮只更新 ATTR-SDK、ATTR-INTEGRATION、ATTR-BUILD 的自动基线，不更新设备、视觉或真实归因基线。
+
+---
+
 # 2026-11-12 Play 窗口兼容与最低版本升级
 
 用户授权必要的最低版本升级后，最终采用统一现代窗口入口；先前保留 Legacy 主题的中间方案已被替换。当前 DevLib 源码、本地构建和自动测试完成，设备/视觉及 Play 产物验收未完成。

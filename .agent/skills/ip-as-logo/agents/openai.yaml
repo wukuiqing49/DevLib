@@ -1,0 +1,4 @@
+interface:
+  display_name: "IP 吉祥物设计"
+  short_description: "生成极简、圆润且适合小尺寸识别的 IP 吉祥物和应用图标概念"
+  default_prompt: "使用 $ip-as-logo 为当前产品提出三个视觉方向，并按确认后的方向生成独立的 1:1 候选图。"

@@ -506,6 +506,17 @@
         "MetadataScrubberTest.testScrubMetadataKeepOrientation",
         "device / visual / signed App Release / R8 / native 16KB acceptance"
       ]
+    },
+    "LIBRARY-ATTRIBUTION-MIGRATION": {
+      "commit": "ea73dafc8e3bdfc6429f2958c44e4a4ef5a0b00f",
+      "sourceFingerprint": "e9f5fb04f763c68885541f7abf9d0c71d7bd0898832030ff8a2eaebf1403c0ab",
+      "testedAt": "2026-11-30",
+      "variant": "debug",
+      "environment": "Windows; JDK 17; Gradle 9.3.1; AGP 9.1.1; Kotlin 2.2.10; SDK 37; no device",
+      "commandOrSteps": ":app:assembleDebug :feature:feature_app:testDebugUnitTest; Python layout/catalog tests; APK package and route absence",
+      "evidence": [
+        "doc/testing/evidence/2026-11-30-attribution-migration-out/summary.json"
+      ]
     }
   }
 }

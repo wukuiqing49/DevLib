@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-30",
+  "sourceHashes": {
+    "settings.gradle": "03e0e8b4a4da818d93e91fab83bd477d1c15cc365ed2f947bafdc086b4f2cf48",
+    "docs/library-catalog.json": "67af53144b0235199d642d34327156cb9d533f605d6b2ee43367658e9d29210f",
+    ".agents/config/project-profile.yml": "31b151335bb329f187d249267a629b30bb382c8636dbb7460405299feebfe474",
+    "feature/feature_app/src/test/java/com/wkq/dev/feature/app/catalog/DirectoryPolicyTest.kt": "1a788257a9975c2f51ac23d0d4f7ba2017ecb114abbbc85cbe0f43af6310b32e",
+    "feature/feature_app/src/main/java/com/wkq/dev/feature/app/catalog/DemoCatalog.kt": "4cea9775f43a2a67f5e8d40b92f695ece542d220260a7b16a58307f256ceedc0",
+    "feature/feature_demo_common/src/main/java/com/wkq/dev/demo/common/WorkspacePolicy.kt": "02fe5605300f8daf4b7dc961b0da668b0238f3451853a8eea8a932f31b8bdff7",
+    "feature/feature_demo_files/build.gradle": "1c7b3ef548b279aac89c63a0f35f8b38d75b0e8069459c3944dbf88f0f31bc39",
+    "feature/feature_demo_files/src/main/AndroidManifest.xml": "39bd362505778549f43d923eb883487590842be63606e2c332a5f401d02c1c05"
+  },
+  "sourceFingerprint": "e9f5fb04f763c68885541f7abf9d0c71d7bd0898832030ff8a2eaebf1403c0ab",
+  "removedActivePaths": [
+    "core/functional/core_attribution",
+    "feature/feature_demo_files/src/main/java/com/wkq/dev/demo/files/AttributionActivity.kt",
+    "feature/feature_demo_files/src/main/res/layout/demo_attribution.xml"
+  ],
+  "destination": {
+    "repository": "DevHub",
+    "module": "sdk/android/devhub-attribution",
+    "package": "com.wkq.attribution",
+    "sourceIdentityVerified": true,
+    "attributionTests": 22,
+    "originalSdkTests": 175
+  },
+  "validation": {
+    "result": "BUILD SUCCESSFUL",
+    "tasks": 647,
+    "executed": 485,
+    "upToDate": 162,
+    "directoryTests": 6,
+    "catalog": {
+      "activeModules": 23,
+      "independentPages": 22,
+      "supportModules": [
+        "lib_operations"
+      ],
+      "routeGroups": [
+        "document",
+        "files",
+        "foundation",
+        "google",
+        "image",
+        "location"
+      ],
+      "apkInitializers": [
+        "com.wkq.router.generated.RouteInit_DevDemoFiles",
+        "com.wkq.router.generated.RouteInit_DevDemoLocation",
+        "com.wkq.router.generated.RouteInit_DevDemoDocument",
+        "com.wkq.router.generated.RouteInit_DevDemoImage",
+        "com.wkq.router.generated.RouteInit_DevDemoFoundation",
+        "com.wkq.router.generated.RouteInit_DevDemoGoogle"
+      ],
+      "deviceTesting": "not run"
+    },
+    "oldPackageAndRouteAbsentFromApk": true,
+    "apkSha256": "011a32555fd72d250060c337b472160593667e0e393b64565a58275c2a5729f2",
+    "strictWorkflow": "failed only on 93 pre-existing zh-rCN missing keys",
+    "deviceTesting": false
+  },
+  "pythonTests": {
+    "layout": 3,
+    "catalogScript": 11
+  },
+  "structure": "passed",
+  "deviceTesting": "excluded",
+  "remotePublished": false
+}

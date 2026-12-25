@@ -5,7 +5,7 @@ import org.junit.Test
 
 /** 验证三类库的互斥边界、迁移后的源码位置和独立快捷入口。 */
 class DirectoryPolicyTest {
-    /** 功能目录保留十二个库，Google 独立归类，移出的旧模块不回流。 */
+    /** 功能目录保留十三个库，Google 独立归类，移出的旧模块不回流。 */
     @Test fun functionalLibrariesAreCompleteAndUnique() {
         val modules = DirectoryPolicy.entries(LibrarySection.FUNCTIONAL).map { it.module }
         assertEquals(13, modules.size); assertEquals(modules.size, modules.toSet().size)
@@ -44,6 +44,7 @@ class DirectoryPolicyTest {
         assertEquals(entries.size, entries.map { it.module }.toSet().size)
         assertEquals(listOf("core_google"), DirectoryPolicy.entries(LibrarySection.THIRDPARTY).map { it.module })
         assertNull(DirectoryPolicy.find("lib_operations"))
+        assertNull(DirectoryPolicy.find("core_attribution"))
         assertEquals(DemoCatalog.entries.map { it.module }.toSet(), (entries.map { it.module } + DirectoryPolicy.routerModules).toSet())
     }
 

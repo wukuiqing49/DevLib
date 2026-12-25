@@ -171,3 +171,6 @@ python -B scripts/verify_demo_catalog.py --catalog-only
 模块范围以事实清单为准，来源项目名不表示迁入整个产品。各模块保留原有许可与归属，分发前需核对模块及传递依赖的许可。源码迁入、构建通过和 Git 推送均不代表设备验收或远端产物发布完成。
 
 日志诊断库：[core_log_report](core/functional/core_log_report/README.md)，源自 LensDock，支持本地收集和报告分享。
+
+
+安装归因 SDK 已于 2026-11-30 迁至 DevHub 仓库的 `sdk/android/devhub-attribution` 独立维护，保留 `com.wkq.attribution` API；本仓不再注册或发布 core_attribution，也不保留其 Demo。历史验证记录不代表当前模块清单。
